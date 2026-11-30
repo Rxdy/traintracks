@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "three": "^0.187.0",
-    "vue": "^3.5.45",
+    "vue": "^3.5.46",
     "zxcvbn": "^4.4.2"
   },
   "devDependencies": {
@@ -23,7 +23,7 @@
     "@vue/test-utils": "^2.6.0",
     "jsdom": "^31.0.1",
     "typescript": "^5.7.3",
-    "vite": "^8.3.8",
+    "vite": "^8.4.0",
     "vitest": "^4.1.11",
     "vue-tsc": "^3.3.14"
   },
