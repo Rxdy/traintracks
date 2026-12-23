@@ -4,6 +4,7 @@ version: 2
 updates:
   - package-ecosystem: npm
     directory: "/front"
+    target-branch: dev
     ignore:
       # TypeScript 7 (réécrit en Go) : pas encore pris en charge par vue-tsc ; à revoir quand vue-tsc le suivra
       - dependency-name: typescript
@@ -19,6 +20,7 @@ updates:
         update-types: [minor, patch]
   - package-ecosystem: npm
     directory: "/server"
+    target-branch: dev
     schedule:
       interval: weekly
       day: monday
@@ -30,6 +32,7 @@ updates:
         update-types: [minor, patch]
   - package-ecosystem: docker
     directory: "/front"
+    target-branch: dev
     schedule:
       interval: weekly
       day: monday
@@ -38,6 +41,7 @@ updates:
     open-pull-requests-limit: 5
   - package-ecosystem: docker
     directory: "/server"
+    target-branch: dev
     schedule:
       interval: weekly
       day: monday
@@ -46,6 +50,7 @@ updates:
     open-pull-requests-limit: 5
   - package-ecosystem: docker-compose
     directory: "/"
+    target-branch: dev
     schedule:
       interval: weekly
       day: monday
@@ -54,6 +59,7 @@ updates:
     open-pull-requests-limit: 5
   - package-ecosystem: github-actions
     directory: "/"
+    target-branch: dev
     schedule:
       interval: weekly
       day: monday
