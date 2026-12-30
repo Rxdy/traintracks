@@ -58,6 +58,12 @@ describe('puzzle du jour (serveur)', () => {
     expect(r).toEqual({ ok: true, counted: true, timeMs: 83_000, earned: { base: 20, streakBonus: 0 }, streak: 1, coins: 20 })
     expect(await dailyStatus(db, U, D1)).toEqual({ date: D1, done: true, timeMs: 83_000, streak: 1, size: sizeFor(D1) })
   })
+  it('une partie laissée ouverte 32 jours se valide, avec un temps plafonné à 24 h', async () => {
+    const { db } = await makeGame()
+    const r = await play(db, U, D1, t0, t0 + 2_766_166_633)
+    expect(r).toMatchObject({ ok: true, counted: true, timeMs: 24 * 3600_000 })
+    expect((await db.query<{ time_ms: number }>('SELECT time_ms FROM daily_results WHERE owner = $1', [U])).rows[0].time_ms).toBe(24 * 3600_000)
+  })
   it('rejouer le même jour : accepté mais non compté, rien de plus versé', async () => {
     const { db } = await makeGame()
     await play(db, U, D1, t0, t0 + 83_000)
