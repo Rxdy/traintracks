@@ -53,6 +53,14 @@ describe('Voyage côté serveur', () => {
     const stored = await db.query<{ time_ms: number }>('SELECT time_ms FROM progress WHERE owner = $1', [A])
     expect(stored.rows[0].time_ms).toBe(12_345)
   })
+  it('un niveau ouvert depuis 32 jours se valide, avec un temps plafonné à 24 h', async () => {
+    const { db, clock } = await makeGame()
+    await start(db, A, new Date(clock.t))
+    const r = await submit(db, A, { level: 1, edges: edgesOf(1) }, new Date(clock.t + 2_766_166_633))
+    expect(r).toMatchObject({ ok: true, timeMs: 24 * 3600_000 })
+    const stored = await db.query<{ time_ms: number }>('SELECT time_ms FROM progress WHERE owner = $1', [A])
+    expect(stored.rows[0].time_ms).toBe(24 * 3600_000)
+  })
   it('reprendre un niveau ne remet pas le chrono à zéro', async () => {
     const { db, clock } = await makeGame()
     await start(db, A, new Date(clock.t))

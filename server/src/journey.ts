@@ -8,6 +8,7 @@ import type { Db } from './db.js'
 import type { Puzzle } from '../../shared/puzzle.js'
 import { isSolved, lockedEdges } from '../../shared/track.js'
 import { balance, credit } from './wallet.js'
+import { elapsedMs } from './timing.js'
 
 export interface LevelSeed {
   id: number
@@ -132,7 +133,7 @@ export async function submit(db: Db, owner: string, input: { level: unknown; edg
     const connections = new Set<string>([...(edges as string[]), ...lockedEdges(lvl.puzzle)])
     if (!isSolved(connections, lvl.puzzle)) return { ok: false, code: 'wrong' } as const
     // Du premier geste à la réponse juste. Le train, lui, ne compte pas : il part après la réponse. Sans signal de premier geste (réseau), on compte depuis l'ouverture.
-    const timeMs = Math.max(0, now.getTime() - new Date(run.acted_at ?? run.started_at).getTime())
+    const timeMs = elapsedMs(run.acted_at ?? run.started_at, now)
     const fresh = await t.query('INSERT INTO progress (owner, level, solved_at, time_ms) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING RETURNING level', [owner, st.level, now, timeMs])
     await t.query('DELETE FROM level_runs WHERE owner = $1', [owner])
     // Récompense : une seule fois par niveau (clé unique), même si la requête est rejouée.

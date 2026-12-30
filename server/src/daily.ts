@@ -7,6 +7,7 @@ import { generate } from '../../shared/generator.js'
 import type { Puzzle } from '../../shared/puzzle.js'
 import { isSolved, lockedEdges } from '../../shared/track.js'
 import { balance, credit } from './wallet.js'
+import { elapsedMs } from './timing.js'
 
 // Le puzzle du jour rapporte un peu plus qu'un niveau (15 au plus), sans bonus de série.
 export const DAILY_REWARD = 20
@@ -117,7 +118,7 @@ export async function submitDaily(db: Db, owner: string, date: string, edges: un
     if (!run) return { ok: false, code: 'not_started' } as const
     const { puzzle } = (await t.query<{ puzzle: Puzzle }>('SELECT puzzle FROM daily_puzzles WHERE date = $1', [date])).rows[0]
     if (!isSolved(new Set<string>([...(edges as string[]), ...lockedEdges(puzzle)]), puzzle)) return { ok: false, code: 'wrong' } as const
-    const timeMs = Math.max(0, now.getTime() - new Date(run.acted_at ?? run.started_at).getTime()) // du premier geste à la réponse juste
+    const timeMs = elapsedMs(run.acted_at ?? run.started_at, now) // du premier geste à la réponse juste
     await t.query('DELETE FROM daily_runs WHERE owner = $1', [owner])
     const first = await t.query('INSERT INTO daily_results (owner, date, time_ms, solved_at) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING RETURNING date', [owner, date, timeMs, now])
     const counted = first.rows.length > 0
